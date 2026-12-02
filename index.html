@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Sec+ SY0-801 Practice</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root { --bg:#0f172a; --card:#1e293b; --accent:#38bdf8; --text:#e2e8f0; --muted:#94a3b8; }
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
+header{padding:16px;text-align:center;background:#0b1220;border-bottom:1px solid #334155}
+h1{margin:0;font-size:20px}
+.container{max-width:480px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.domain{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.question{font-size:18px;margin:12px 0 16px;line-height:1.4}
+.options button{width:100%;text-align:left;padding:12px 14px;margin:8px 0;border-radius:12px;border:1px solid #334155;background:#0f172a;color:var(--text);font-size:16px}
+.options button:active{transform:scale(.98)}
+.options button.correct{border-color:#22c55e;background:#064e3b}
+.options button.wrong{border-color:#ef4444;background:#7f1d1d}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:12px}
+progress{width:100%;height:8px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+button.primary{background:var(--accent);color:#022; border:none;padding:12px 18px;border-radius:12px;font-weight:600}
+</style>
+</head>
+<body>
+<header><h1>Sec+ SY0-801 Practice</h1></header>
+<div class="container">
+<div class="card" id="mainCard">
+<div class="domain" id="domain"></div>
+<div class="question" id="question"></div>
+<div class="options" id="options"></div>
+<div class="meta"><span id="counter"></span><span id="score"></span></div>
+</div>
+<div class="card" id="explainCard" style="display:none">
+<strong>Explanation</strong>
+<p id="explanation"></p>
+<button class="primary" id="nextBtn">Next Question</button>
+</div>
+<div class="card" id="scoreCard" style="display:none;text-align:center">
+<h2 style="margin-top:0">Test Complete</h2>
+<p id="scoreSummary"></p>
+<p id="scoreDetail"></p>
+<div id="missedContainer" style="text-align:left;margin-top:16px"></div>
+<button class="primary" id="restartBtn">Restart Practice</button>
+</div>
+</div>
+<footer>Add to Home Screen for app-like use on iPhone</footer>
+<script>
+const QUESTIONS = [
+  {domain:"General Security Concepts", q:"Scenario 1: An organization classifies data and restricts access based on need. Which principle is demonstrated?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:1, e:"Need to know limits access to information required for duty."},
+  {domain:"General Security Concepts", q:"Scenario 2: Two managers must approve a high-value transfer and the approval is digitally signed. Which concepts are combined?", options:["Separation of duties and Non-repudiation", "Least privilege and Defense in depth", "Accountability and Confidentiality", "Integrity and Availability"], a:0, e:"Separation of duties plus non-repudiation via signature."},
+  {domain:"General Security Concepts", q:"Scenario 3: Access is verified continuously based on user, device, and context regardless of network location. Which model?", options:["Zero Trust", "Perimeter security", "Air gapping", "Defense in depth"], a:0, e:"Zero Trust assumes breach and verifies every request."},
+  {domain:"General Security Concepts", q:"Scenario 4: A policy sets intent, a standard defines requirements, a procedure details steps. Which hierarchy is correct?", options:["Policy, Standard, Procedure", "Standard, Policy, Procedure", "Procedure, Standard, Policy", "Guideline, Policy, Standard"], a:0, e:"Policy sets direction, standards define requirements, procedures implement."},
+  {domain:"General Security Concepts", q:"Scenario 5: Every access request is validated against policy each time. Which principle?", options:["Complete mediation", "Least privilege", "Separation of duties", "Need to know"], a:0, e:"Complete mediation ensures every access is validated."},
+  {domain:"General Security Concepts", q:"Scenario 6: A firewall blocks, IDS detects, backups recover. Which control categories?", options:["Preventive, detective, corrective", "Administrative, technical, physical", "Deterrent, detective, corrective", "Compensating, preventive, detective"], a:0, e:"Prevent, detect, recover are core categories."},
+  {domain:"General Security Concepts", q:"Scenario 7: Users are granted only the minimum permissions required. Which principle?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:0, e:"Least privilege limits access to minimum necessary."},
+  {domain:"General Security Concepts", q:"Scenario 8: An organization classifies data and restricts access based on need. Which principle is demonstrated?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:1, e:"Need to know limits access to information required for duty."},
+  {domain:"General Security Concepts", q:"Scenario 9: Two managers must approve a high-value transfer and the approval is digitally signed. Which concepts are combined?", options:["Separation of duties and Non-repudiation", "Least privilege and Defense in depth", "Accountability and Confidentiality", "Integrity and Availability"], a:0, e:"Separation of duties plus non-repudiation via signature."},
+  {domain:"General Security Concepts", q:"Scenario 10: Access is verified continuously based on user, device, and context regardless of network location. Which model?", options:["Zero Trust", "Perimeter security", "Air gapping", "Defense in depth"], a:0, e:"Zero Trust assumes breach and verifies every request."},
+  {domain:"General Security Concepts", q:"Scenario 11: A policy sets intent, a standard defines requirements, a procedure details steps. Which hierarchy is correct?", options:["Policy, Standard, Procedure", "Standard, Policy, Procedure", "Procedure, Standard, Policy", "Guideline, Policy, Standard"], a:0, e:"Policy sets direction, standards define requirements, procedures implement."},
+  {domain:"General Security Concepts", q:"Scenario 12: Every access request is validated against policy each time. Which principle?", options:["Complete mediation", "Least privilege", "Separation of duties", "Need to know"], a:0, e:"Complete mediation ensures every access is validated."},
+  {domain:"General Security Concepts", q:"Scenario 13: A firewall blocks, IDS detects, backups recover. Which control categories?", options:["Preventive, detective, corrective", "Administrative, technical, physical", "Deterrent, detective, corrective", "Compensating, preventive, detective"], a:0, e:"Prevent, detect, recover are core categories."},
+  {domain:"General Security Concepts", q:"Scenario 14: Users are granted only the minimum permissions required. Which principle?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:0, e:"Least privilege limits access to minimum necessary."},
+  {domain:"General Security Concepts", q:"Scenario 15: An organization classifies data and restricts access based on need. Which principle is demonstrated?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:1, e:"Need to know limits access to information required for duty."},
+  {domain:"General Security Concepts", q:"Scenario 16: Two managers must approve a high-value transfer and the approval is digitally signed. Which concepts are combined?", options:["Separation of duties and Non-repudiation", "Least privilege and Defense in depth", "Accountability and Confidentiality", "Integrity and Availability"], a:0, e:"Separation of duties plus non-repudiation via signature."},
+  {domain:"General Security Concepts", q:"Scenario 17: Access is verified continuously based on user, device, and context regardless of network location. Which model?", options:["Zero Trust", "Perimeter security", "Air gapping", "Defense in depth"], a:0, e:"Zero Trust assumes breach and verifies every request."},
+  {domain:"General Security Concepts", q:"Scenario 18: A policy sets intent, a standard defines requirements, a procedure details steps. Which hierarchy is correct?", options:["Policy, Standard, Procedure", "Standard, Policy, Procedure", "Procedure, Standard, Policy", "Guideline, Policy, Standard"], a:0, e:"Policy sets direction, standards define requirements, procedures implement."},
+  {domain:"General Security Concepts", q:"Scenario 19: Every access request is validated against policy each time. Which principle?", options:["Complete mediation", "Least privilege", "Separation of duties", "Need to know"], a:0, e:"Complete mediation ensures every access is validated."},
+  {domain:"General Security Concepts", q:"Scenario 20: A firewall blocks, IDS detects, backups recover. Which control categories?", options:["Preventive, detective, corrective", "Administrative, technical, physical", "Deterrent, detective, corrective", "Compensating, preventive, detective"], a:0, e:"Prevent, detect, recover are core categories."},
+  {domain:"General Security Concepts", q:"Scenario 21: Users are granted only the minimum permissions required. Which principle?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:0, e:"Least privilege limits access to minimum necessary."},
+  {domain:"General Security Concepts", q:"Scenario 22: An organization classifies data and restricts access based on need. Which principle is demonstrated?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:1, e:"Need to know limits access to information required for duty."},
+  {domain:"General Security Concepts", q:"Scenario 23: Two managers must approve a high-value transfer and the approval is digitally signed. Which concepts are combined?", options:["Separation of duties and Non-repudiation", "Least privilege and Defense in depth", "Accountability and Confidentiality", "Integrity and Availability"], a:0, e:"Separation of duties plus non-repudiation via signature."},
+  {domain:"General Security Concepts", q:"Scenario 24: Access is verified continuously based on user, device, and context regardless of network location. Which model?", options:["Zero Trust", "Perimeter security", "Air gapping", "Defense in depth"], a:0, e:"Zero Trust assumes breach and verifies every request."},
+  {domain:"General Security Concepts", q:"Scenario 25: A policy sets intent, a standard defines requirements, a procedure details steps. Which hierarchy is correct?", options:["Policy, Standard, Procedure", "Standard, Policy, Procedure", "Procedure, Standard, Policy", "Guideline, Policy, Standard"], a:0, e:"Policy sets direction, standards define requirements, procedures implement."},
+  {domain:"General Security Concepts", q:"Scenario 26: Every access request is validated against policy each time. Which principle?", options:["Complete mediation", "Least privilege", "Separation of duties", "Need to know"], a:0, e:"Complete mediation ensures every access is validated."},
+  {domain:"General Security Concepts", q:"Scenario 27: A firewall blocks, IDS detects, backups recover. Which control categories?", options:["Preventive, detective, corrective", "Administrative, technical, physical", "Deterrent, detective, corrective", "Compensating, preventive, detective"], a:0, e:"Prevent, detect, recover are core categories."},
+  {domain:"General Security Concepts", q:"Scenario 28: Users are granted only the minimum permissions required. Which principle?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:0, e:"Least privilege limits access to minimum necessary."},
+  {domain:"General Security Concepts", q:"Scenario 29: An organization classifies data and restricts access based on need. Which principle is demonstrated?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:1, e:"Need to know limits access to information required for duty."},
+  {domain:"General Security Concepts", q:"Scenario 30: Two managers must approve a high-value transfer and the approval is digitally signed. Which concepts are combined?", options:["Separation of duties and Non-repudiation", "Least privilege and Defense in depth", "Accountability and Confidentiality", "Integrity and Availability"], a:0, e:"Separation of duties plus non-repudiation via signature."},
+  {domain:"General Security Concepts", q:"Scenario 31: Access is verified continuously based on user, device, and context regardless of network location. Which model?", options:["Zero Trust", "Perimeter security", "Air gapping", "Defense in depth"], a:0, e:"Zero Trust assumes breach and verifies every request."},
+  {domain:"General Security Concepts", q:"Scenario 32: A policy sets intent, a standard defines requirements, a procedure details steps. Which hierarchy is correct?", options:["Policy, Standard, Procedure", "Standard, Policy, Procedure", "Procedure, Standard, Policy", "Guideline, Policy, Standard"], a:0, e:"Policy sets direction, standards define requirements, procedures implement."},
+  {domain:"General Security Concepts", q:"Scenario 33: Every access request is validated against policy each time. Which principle?", options:["Complete mediation", "Least privilege", "Separation of duties", "Need to know"], a:0, e:"Complete mediation ensures every access is validated."},
+  {domain:"General Security Concepts", q:"Scenario 34: A firewall blocks, IDS detects, backups recover. Which control categories?", options:["Preventive, detective, corrective", "Administrative, technical, physical", "Deterrent, detective, corrective", "Compensating, preventive, detective"], a:0, e:"Prevent, detect, recover are core categories."},
+  {domain:"General Security Concepts", q:"Scenario 35: Users are granted only the minimum permissions required. Which principle?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:0, e:"Least privilege limits access to minimum necessary."},
+  {domain:"General Security Concepts", q:"Scenario 36: An organization classifies data and restricts access based on need. Which principle is demonstrated?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:1, e:"Need to know limits access to information required for duty."},
+  {domain:"General Security Concepts", q:"Scenario 37: Two managers must approve a high-value transfer and the approval is digitally signed. Which concepts are combined?", options:["Separation of duties and Non-repudiation", "Least privilege and Defense in depth", "Accountability and Confidentiality", "Integrity and Availability"], a:0, e:"Separation of duties plus non-repudiation via signature."},
+  {domain:"General Security Concepts", q:"Scenario 38: Access is verified continuously based on user, device, and context regardless of network location. Which model?", options:["Zero Trust", "Perimeter security", "Air gapping", "Defense in depth"], a:0, e:"Zero Trust assumes breach and verifies every request."},
+  {domain:"General Security Concepts", q:"Scenario 39: A policy sets intent, a standard defines requirements, a procedure details steps. Which hierarchy is correct?", options:["Policy, Standard, Procedure", "Standard, Policy, Procedure", "Procedure, Standard, Policy", "Guideline, Policy, Standard"], a:0, e:"Policy sets direction, standards define requirements, procedures implement."},
+  {domain:"General Security Concepts", q:"Scenario 40: Every access request is validated against policy each time. Which principle?", options:["Complete mediation", "Least privilege", "Separation of duties", "Need to know"], a:0, e:"Complete mediation ensures every access is validated."},
+  {domain:"General Security Concepts", q:"Scenario 41: A firewall blocks, IDS detects, backups recover. Which control categories?", options:["Preventive, detective, corrective", "Administrative, technical, physical", "Deterrent, detective, corrective", "Compensating, preventive, detective"], a:0, e:"Prevent, detect, recover are core categories."},
+  {domain:"General Security Concepts", q:"Scenario 42: Users are granted only the minimum permissions required. Which principle?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:0, e:"Least privilege limits access to minimum necessary."},
+  {domain:"General Security Concepts", q:"Scenario 43: An organization classifies data and restricts access based on need. Which principle is demonstrated?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:1, e:"Need to know limits access to information required for duty."},
+  {domain:"General Security Concepts", q:"Scenario 44: Two managers must approve a high-value transfer and the approval is digitally signed. Which concepts are combined?", options:["Separation of duties and Non-repudiation", "Least privilege and Defense in depth", "Accountability and Confidentiality", "Integrity and Availability"], a:0, e:"Separation of duties plus non-repudiation via signature."},
+  {domain:"General Security Concepts", q:"Scenario 45: Access is verified continuously based on user, device, and context regardless of network location. Which model?", options:["Zero Trust", "Perimeter security", "Air gapping", "Defense in depth"], a:0, e:"Zero Trust assumes breach and verifies every request."},
+  {domain:"General Security Concepts", q:"Scenario 46: A policy sets intent, a standard defines requirements, a procedure details steps. Which hierarchy is correct?", options:["Policy, Standard, Procedure", "Standard, Policy, Procedure", "Procedure, Standard, Policy", "Guideline, Policy, Standard"], a:0, e:"Policy sets direction, standards define requirements, procedures implement."},
+  {domain:"General Security Concepts", q:"Scenario 47: Every access request is validated against policy each time. Which principle?", options:["Complete mediation", "Least privilege", "Separation of duties", "Need to know"], a:0, e:"Complete mediation ensures every access is validated."},
+  {domain:"General Security Concepts", q:"Scenario 48: A firewall blocks, IDS detects, backups recover. Which control categories?", options:["Preventive, detective, corrective", "Administrative, technical, physical", "Deterrent, detective, corrective", "Compensating, preventive, detective"], a:0, e:"Prevent, detect, recover are core categories."},
+  {domain:"General Security Concepts", q:"Scenario 49: Users are granted only the minimum permissions required. Which principle?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:0, e:"Least privilege limits access to minimum necessary."},
+  {domain:"General Security Concepts", q:"Scenario 50: An organization classifies data and restricts access based on need. Which principle is demonstrated?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:1, e:"Need to know limits access to information required for duty."},
+  {domain:"General Security Concepts", q:"Scenario 51: Two managers must approve a high-value transfer and the approval is digitally signed. Which concepts are combined?", options:["Separation of duties and Non-repudiation", "Least privilege and Defense in depth", "Accountability and Confidentiality", "Integrity and Availability"], a:0, e:"Separation of duties plus non-repudiation via signature."},
+  {domain:"General Security Concepts", q:"Scenario 52: Access is verified continuously based on user, device, and context regardless of network location. Which model?", options:["Zero Trust", "Perimeter security", "Air gapping", "Defense in depth"], a:0, e:"Zero Trust assumes breach and verifies every request."},
+  {domain:"General Security Concepts", q:"Scenario 53: A policy sets intent, a standard defines requirements, a procedure details steps. Which hierarchy is correct?", options:["Policy, Standard, Procedure", "Standard, Policy, Procedure", "Procedure, Standard, Policy", "Guideline, Policy, Standard"], a:0, e:"Policy sets direction, standards define requirements, procedures implement."},
+  {domain:"General Security Concepts", q:"Scenario 54: Every access request is validated against policy each time. Which principle?", options:["Complete mediation", "Least privilege", "Separation of duties", "Need to know"], a:0, e:"Complete mediation ensures every access is validated."},
+  {domain:"General Security Concepts", q:"Scenario 55: A firewall blocks, IDS detects, backups recover. Which control categories?", options:["Preventive, detective, corrective", "Administrative, technical, physical", "Deterrent, detective, corrective", "Compensating, preventive, detective"], a:0, e:"Prevent, detect, recover are core categories."},
+  {domain:"General Security Concepts", q:"Scenario 56: Users are granted only the minimum permissions required. Which principle?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:0, e:"Least privilege limits access to minimum necessary."},
+  {domain:"General Security Concepts", q:"Scenario 57: An organization classifies data and restricts access based on need. Which principle is demonstrated?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:1, e:"Need to know limits access to information required for duty."},
+  {domain:"General Security Concepts", q:"Scenario 58: Two managers must approve a high-value transfer and the approval is digitally signed. Which concepts are combined?", options:["Separation of duties and Non-repudiation", "Least privilege and Defense in depth", "Accountability and Confidentiality", "Integrity and Availability"], a:0, e:"Separation of duties plus non-repudiation via signature."},
+  {domain:"General Security Concepts", q:"Scenario 59: Access is verified continuously based on user, device, and context regardless of network location. Which model?", options:["Zero Trust", "Perimeter security", "Air gapping", "Defense in depth"], a:0, e:"Zero Trust assumes breach and verifies every request."},
+  {domain:"General Security Concepts", q:"Scenario 60: A policy sets intent, a standard defines requirements, a procedure details steps. Which hierarchy is correct?", options:["Policy, Standard, Procedure", "Standard, Policy, Procedure", "Procedure, Standard, Policy", "Guideline, Policy, Standard"], a:0, e:"Policy sets direction, standards define requirements, procedures implement."},
+  {domain:"General Security Concepts", q:"Scenario 61: Every access request is validated against policy each time. Which principle?", options:["Complete mediation", "Least privilege", "Separation of duties", "Need to know"], a:0, e:"Complete mediation ensures every access is validated."},
+  {domain:"General Security Concepts", q:"Scenario 62: A firewall blocks, IDS detects, backups recover. Which control categories?", options:["Preventive, detective, corrective", "Administrative, technical, physical", "Deterrent, detective, corrective", "Compensating, preventive, detective"], a:0, e:"Prevent, detect, recover are core categories."},
+  {domain:"General Security Concepts", q:"Scenario 63: Users are granted only the minimum permissions required. Which principle?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:0, e:"Least privilege limits access to minimum necessary."},
+  {domain:"General Security Concepts", q:"Scenario 64: An organization classifies data and restricts access based on need. Which principle is demonstrated?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:1, e:"Need to know limits access to information required for duty."},
+  {domain:"General Security Concepts", q:"Scenario 65: Two managers must approve a high-value transfer and the approval is digitally signed. Which concepts are combined?", options:["Separation of duties and Non-repudiation", "Least privilege and Defense in depth", "Accountability and Confidentiality", "Integrity and Availability"], a:0, e:"Separation of duties plus non-repudiation via signature."},
+  {domain:"General Security Concepts", q:"Scenario 66: Access is verified continuously based on user, device, and context regardless of network location. Which model?", options:["Zero Trust", "Perimeter security", "Air gapping", "Defense in depth"], a:0, e:"Zero Trust assumes breach and verifies every request."},
+  {domain:"General Security Concepts", q:"Scenario 67: A policy sets intent, a standard defines requirements, a procedure details steps. Which hierarchy is correct?", options:["Policy, Standard, Procedure", "Standard, Policy, Procedure", "Procedure, Standard, Policy", "Guideline, Policy, Standard"], a:0, e:"Policy sets direction, standards define requirements, procedures implement."},
+  {domain:"General Security Concepts", q:"Scenario 68: Every access request is validated against policy each time. Which principle?", options:["Complete mediation", "Least privilege", "Separation of duties", "Need to know"], a:0, e:"Complete mediation ensures every access is validated."},
+  {domain:"General Security Concepts", q:"Scenario 69: A firewall blocks, IDS detects, backups recover. Which control categories?", options:["Preventive, detective, corrective", "Administrative, technical, physical", "Deterrent, detective, corrective", "Compensating, preventive, detective"], a:0, e:"Prevent, detect, recover are core categories."},
+  {domain:"General Security Concepts", q:"Scenario 70: Users are granted only the minimum permissions required. Which principle?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:0, e:"Least privilege limits access to minimum necessary."},
+  {domain:"General Security Concepts", q:"Scenario 71: An organization classifies data and restricts access based on need. Which principle is demonstrated?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:1, e:"Need to know limits access to information required for duty."},
+  {domain:"General Security Concepts", q:"Scenario 72: Two managers must approve a high-value transfer and the approval is digitally signed. Which concepts are combined?", options:["Separation of duties and Non-repudiation", "Least privilege and Defense in depth", "Accountability and Confidentiality", "Integrity and Availability"], a:0, e:"Separation of duties plus non-repudiation via signature."},
+  {domain:"General Security Concepts", q:"Scenario 73: Access is verified continuously based on user, device, and context regardless of network location. Which model?", options:["Zero Trust", "Perimeter security", "Air gapping", "Defense in depth"], a:0, e:"Zero Trust assumes breach and verifies every request."},
+  {domain:"General Security Concepts", q:"Scenario 74: A policy sets intent, a standard defines requirements, a procedure details steps. Which hierarchy is correct?", options:["Policy, Standard, Procedure", "Standard, Policy, Procedure", "Procedure, Standard, Policy", "Guideline, Policy, Standard"], a:0, e:"Policy sets direction, standards define requirements, procedures implement."},
+  {domain:"General Security Concepts", q:"Scenario 75: Every access request is validated against policy each time. Which principle?", options:["Complete mediation", "Least privilege", "Separation of duties", "Need to know"], a:0, e:"Complete mediation ensures every access is validated."},
+  {domain:"General Security Concepts", q:"Scenario 76: A firewall blocks, IDS detects, backups recover. Which control categories?", options:["Preventive, detective, corrective", "Administrative, technical, physical", "Deterrent, detective, corrective", "Compensating, preventive, detective"], a:0, e:"Prevent, detect, recover are core categories."},
+  {domain:"General Security Concepts", q:"Scenario 77: Users are granted only the minimum permissions required. Which principle?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:0, e:"Least privilege limits access to minimum necessary."},
+  {domain:"General Security Concepts", q:"Scenario 78: An organization classifies data and restricts access based on need. Which principle is demonstrated?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:1, e:"Need to know limits access to information required for duty."},
+  {domain:"General Security Concepts", q:"Scenario 79: Two managers must approve a high-value transfer and the approval is digitally signed. Which concepts are combined?", options:["Separation of duties and Non-repudiation", "Least privilege and Defense in depth", "Accountability and Confidentiality", "Integrity and Availability"], a:0, e:"Separation of duties plus non-repudiation via signature."},
+  {domain:"General Security Concepts", q:"Scenario 80: Access is verified continuously based on user, device, and context regardless of network location. Which model?", options:["Zero Trust", "Perimeter security", "Air gapping", "Defense in depth"], a:0, e:"Zero Trust assumes breach and verifies every request."},
+  {domain:"General Security Concepts", q:"Scenario 81: A policy sets intent, a standard defines requirements, a procedure details steps. Which hierarchy is correct?", options:["Policy, Standard, Procedure", "Standard, Policy, Procedure", "Procedure, Standard, Policy", "Guideline, Policy, Standard"], a:0, e:"Policy sets direction, standards define requirements, procedures implement."},
+  {domain:"General Security Concepts", q:"Scenario 82: Every access request is validated against policy each time. Which principle?", options:["Complete mediation", "Least privilege", "Separation of duties", "Need to know"], a:0, e:"Complete mediation ensures every access is validated."},
+  {domain:"General Security Concepts", q:"Scenario 83: A firewall blocks, IDS detects, backups recover. Which control categories?", options:["Preventive, detective, corrective", "Administrative, technical, physical", "Deterrent, detective, corrective", "Compensating, preventive, detective"], a:0, e:"Prevent, detect, recover are core categories."},
+  {domain:"General Security Concepts", q:"Scenario 84: Users are granted only the minimum permissions required. Which principle?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:0, e:"Least privilege limits access to minimum necessary."},
+  {domain:"General Security Concepts", q:"Scenario 85: An organization classifies data and restricts access based on need. Which principle is demonstrated?", options:["Least privilege", "Need to know", "Separation of duties", "Defense in depth"], a:1, e:"Need to know limits access to information required for duty."},
+  {domain:"General Security Concepts", q:"Scenario 86: Two managers must approve a high-value transfer and the approval is digitally signed. Which concepts are combined?", options:["Separation of duties and Non-repudiation", "Least privilege and Defense in depth", "Accountability and Confidentiality", "Integrity and Availability"], a:0, e:"Separation of duties plus non-repudiation via signature."},
+  {domain:"General Security Concepts", q:"Scenario 87: Access is verified continuously based on user, device, and context regardless of network location. Which model?", options:["Zero Trust", "Perimeter security", "Air gapping", "Defense in depth"], a:0, e:"Zero Trust assumes breach and verifies every request."},
+  {domain:"General Security Concepts", q:"Scenario 88: A policy sets intent, a standard defines requirements, a procedure details steps. Which hierarchy is correct?", options:["Policy, Standard, Procedure", "Standard, Policy, Procedure", "Procedure, Standard, Policy", "Guideline, Policy, Standard"], a:0, e:"Policy sets direction, standards define requirements, procedures implement."},
+  {domain:"General Security Concepts", q:"Scenario 89: Every access request is validated against policy each time. Which principle?", options:["Complete mediation", "Least privilege", "Separation of duties", "Need to know"], a:0, e:"Complete mediation ensures every access is validated."},
+  {domain:"General Security Concepts", q:"Scenario 90: A firewall blocks, IDS detects, backups recover. Which control categories?", options:["Preventive, detective, corrective", "Administrative, technical, physical", "Deterrent, detective, corrective", "Compensating, preventive, detective"], a:0, e:"Prevent, detect, recover are core categories."}
+];
+
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+
+// Shuffle question order and randomize option order per question
+const pool = shuffle([...QUESTIONS]).map(q=>{
+  const opts = q.options.map((text,i)=>({text, orig:i}));
+  shuffle(opts);
+  return {
+    domain: q.domain,
+    q: q.q,
+    options: opts.map(o=>o.text),
+    a: opts.findIndex(o=>o.orig===q.a),
+    e: q.e
+  };
+});
+
+let idx=0, score=0, answered=false;
+let missed = [];
+const mainCard=document.getElementById('mainCard');
+const domainEl=document.getElementById('domain');
+const qEl=document.getElementById('question');
+const optsEl=document.getElementById('options');
+const explainCard=document.getElementById('explainCard');
+const explanation=document.getElementById('explanation');
+const nextBtn=document.getElementById('nextBtn');
+const counter=document.getElementById('counter');
+const scoreEl=document.getElementById('score');
+const scoreCard=document.getElementById('scoreCard');
+const scoreSummary=document.getElementById('scoreSummary');
+const scoreDetail=document.getElementById('scoreDetail');
+const missedContainer=document.getElementById('missedContainer');
+const restartBtn=document.getElementById('restartBtn');
+
+function showMain(){
+  mainCard.style.display='block';
+  explainCard.style.display='none';
+  scoreCard.style.display='none';
+}
+
+function load(){
+  if(idx >= pool.length){
+    const percent = Math.round(score/pool.length*100);
+    scoreSummary.textContent = `Score: ${score} / ${pool.length}  (${percent}%)`;
+    scoreDetail.textContent = percent >= 80 ? 'Great work! You’re ready for review.' : percent >= 70 ? 'Good effort. Review the explanations.' : 'Keep practicing. Focus on General Security Concepts.';
+    missedContainer.innerHTML = '';
+    if(missed.length===0){
+      missedContainer.innerHTML = '<p style="color:#94a3b8">No missed questions — perfect!</p>';
+    } else {
+      const title = document.createElement('h3');
+      title.textContent = `Missed ${missed.length} question${missed.length>1?'s':''}`;
+      title.style.marginTop='16px';
+      missedContainer.appendChild(title);
+      missed.forEach((m,i)=>{
+        const div = document.createElement('div');
+        div.style.borderTop='1px solid #334155';
+        div.style.padding='12px 0';
+        div.innerHTML = `<strong>Q${i+1}:</strong> ${m.q}<br>
+        <span style="color:#fca5a5">Your answer: ${m.user}</span><br>
+        <span style="color:#86efac">Correct: ${m.correct}</span><br>
+        <em style="color:#94a3b8">${m.e}</em>`;
+        missedContainer.appendChild(div);
+      });
+    }
+    mainCard.style.display='none';
+    explainCard.style.display='none';
+    scoreCard.style.display='block';
+    return;
+  }
+  showMain();
+  const q=pool[idx];
+  answered=false;
+  domainEl.textContent=q.domain;
+  qEl.textContent=q.q;
+  optsEl.innerHTML='';
+  q.options.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.textContent=opt;
+    b.onclick=()=>select(i);
+    optsEl.appendChild(b);
+  });
+  explainCard.style.display='none';
+  counter.textContent=`Q ${idx+1} / ${pool.length}`;
+  scoreEl.textContent=`Score: ${score}`;
+}
+function select(i){
+  if(answered) return;
+  answered=true;
+  const q=pool[idx];
+  [...optsEl.children].forEach((b,bi)=>{
+    b.disabled=true;
+    if(bi===q.a) b.classList.add('correct');
+    if(bi===i && bi!==q.a) b.classList.add('wrong');
+  });
+  if(i===q.a){ score++; }
+  else {
+    missed.push({
+      q: q.q,
+      user: q.options[i],
+      correct: q.options[q.a],
+      e: q.e
+    });
+  }
+  explanation.textContent=q.e;
+  explainCard.style.display='block';
+  scoreEl.textContent=`Score: ${score}`;
+}
+nextBtn.onclick=()=>{
+  idx++;
+  load();
+};
+restartBtn.onclick=()=>{
+  pool.splice(0, pool.length, ...shuffle([...QUESTIONS]).map(q=>{
+    const opts = q.options.map((text,i)=>({text, orig:i}));
+    shuffle(opts);
+    return {domain:q.domain,q:q.q,options:opts.map(o=>o.text),a:opts.findIndex(o=>o.orig===q.a),e:q.e};
+  }));
+  idx=0; score=0; missed=[];
+  showMain();
+  load();
+};
+load();
+</script>
+</body>
+</html>
