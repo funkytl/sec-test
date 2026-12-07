@@ -146,18 +146,14 @@ const QUESTIONS = [
 
 function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 
-// Shuffle question order and randomize option order per question
-const pool = shuffle([...QUESTIONS]).map(q=>{
-  const opts = q.options.map((text,i)=>({text, orig:i}));
-  shuffle(opts);
-  return {
-    domain: q.domain,
-    q: q.q,
-    options: opts.map(o=>o.text),
-    a: opts.findIndex(o=>o.orig===q.a),
-    e: q.e
-  };
-});
+// Sequential question order, no randomization
+const pool = QUESTIONS.map(q=>({
+  domain: q.domain,
+  q: q.q,
+  options: q.options,
+  a: q.a,
+  e: q.e
+}));
 
 let idx=0, score=0, answered=false;
 let missed = [];
@@ -254,11 +250,6 @@ nextBtn.onclick=()=>{
   load();
 };
 restartBtn.onclick=()=>{
-  pool.splice(0, pool.length, ...shuffle([...QUESTIONS]).map(q=>{
-    const opts = q.options.map((text,i)=>({text, orig:i}));
-    shuffle(opts);
-    return {domain:q.domain,q:q.q,options:opts.map(o=>o.text),a:opts.findIndex(o=>o.orig===q.a),e:q.e};
-  }));
   idx=0; score=0; missed=[];
   showMain();
   load();
